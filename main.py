@@ -9,17 +9,22 @@ from faces import *
 crash = 0x00
 normal = 0x01
 
-INDEX_PIN = 32
-POINTER_PIN = 33
-MIDDEL_PIN = 25
-RING_PIN = 26
-SMAL_PIN = 27
+POINTER_PIN = 19
+MIDDEL_PIN = 18
+RING_PIN = 5
+INDEX_PIN = 17
 
 IRQ_INDEX = const(0x01)
 IRQ_POINTER = const(0x02)
 IRQ_MIDDEL = const(0x04)
 IRQ_RING = const(0x08)
-IRQ_SMAL = const(0x10)
+
+# Arduino-like interrupt modes.
+LOW = "LOW"
+CHANGE = "CHANGE"
+RISING = "RISING"
+FALLING = "FALLING"
+HIGH = "HIGH"
 
 # Variable used by match-case in loop().
 face_case = normal
@@ -49,7 +54,7 @@ spi = SPI(
     phase=0,
     sck=Pin(23),
     mosi=Pin(21),
-    miso=Pin(19)
+    miso=Pin(16)
 )
 
 cs = Pin(CS_PIN, Pin.OUT)
@@ -57,7 +62,77 @@ index_button = Pin(INDEX_PIN, Pin.IN, Pin.PULL_UP)
 pointer_button = Pin(POINTER_PIN, Pin.IN, Pin.PULL_UP)
 middel_button = Pin(MIDDEL_PIN, Pin.IN, Pin.PULL_UP)
 ring_button = Pin(RING_PIN, Pin.IN, Pin.PULL_UP)
-smal_button = Pin(SMAL_PIN, Pin.IN, Pin.PULL_UP)
+
+_pin_by_number = {
+    INDEX_PIN: index_button,
+    POINTER_PIN: pointer_button,
+    MIDDEL_PIN: middel_button,
+    RING_PIN: ring_button,
+}
+
+_irq_handlers = {}
+
+
+def digitalPinToInterrupt(pin):
+    return pin
+
+
+def _resolve_pin(pin_or_interrupt):
+    if isinstance(pin_or_interrupt, Pin):
+        return pin_or_interrupt
+
+    pin_obj = _pin_by_number.get(pin_or_interrupt)
+    if pin_obj is None:
+        raise ValueError("No Pin object registered for pin {}".format(pin_or_interrupt))
+    return pin_obj
+
+
+def _mode_to_trigger(mode):
+    if isinstance(mode, int):
+        return mode
+
+    mode_name = str(mode).upper()
+    if mode_name == FALLING:
+        return Pin.IRQ_FALLING
+    if mode_name == RISING:
+        return Pin.IRQ_RISING
+    if mode_name == CHANGE:
+        return Pin.IRQ_FALLING | Pin.IRQ_RISING
+    if mode_name == LOW:
+        return getattr(Pin, "IRQ_LOW_LEVEL", Pin.IRQ_FALLING)
+    if mode_name == HIGH:
+        return getattr(Pin, "IRQ_HIGH_LEVEL", Pin.IRQ_RISING)
+    raise ValueError("Unsupported interrupt mode: {}".format(mode))
+
+
+def _wrap_isr(isr):
+    try:
+        argcount = isr.__code__.co_argcount
+    except AttributeError:
+        argcount = 1
+
+    if argcount == 0:
+        def handler(pin):
+            isr()
+    else:
+        def handler(pin):
+            isr(pin)
+
+    return handler
+
+
+def attachInterrupt(pin_or_interrupt, isr, mode):
+    pin_obj = _resolve_pin(pin_or_interrupt)
+    handler = _wrap_isr(isr)
+    pin_obj.irq(trigger=_mode_to_trigger(mode), handler=handler)
+    _irq_handlers[pin_obj] = handler
+
+
+def detachInterrupt(pin_or_interrupt):
+    pin_obj = _resolve_pin(pin_or_interrupt)
+    pin_obj.irq(handler=None)
+    if pin_obj in _irq_handlers:
+        del _irq_handlers[pin_obj]
 
 face = matrix8x8.create_all(spi, cs, ALL, Flipped)
 
@@ -75,29 +150,28 @@ def clear_all():
         part.show()
 
 
-def _index_irq(pin):
+def _index_irq(pin=None):
     global interrupt_mask
+    print("index")
     interrupt_mask |= IRQ_INDEX
 
 
-def _pointer_irq(pin):
+def _pointer_irq(pin=None):
     global interrupt_mask
+    print("pointer")
     interrupt_mask |= IRQ_POINTER
 
 
-def _middel_irq(pin):
+def _middel_irq(pin=None):
     global interrupt_mask
+    print("middel")
     interrupt_mask |= IRQ_MIDDEL
 
 
-def _ring_irq(pin):
+def _ring_irq(pin=None):
     global interrupt_mask
+    print("ring")
     interrupt_mask |= IRQ_RING
-
-
-def _smal_irq(pin):
-    global interrupt_mask
-    interrupt_mask |= IRQ_SMAL
 
 
 def _consume_interrupts():
@@ -120,8 +194,6 @@ def _mask_to_name(mask):
         return "middel"
     if mask & IRQ_RING:
         return "ring"
-    if mask & IRQ_SMAL:
-        return "smal"
     return ""
 
 
@@ -131,11 +203,10 @@ def sleep_interruptible(seconds, check_interval=0.01):
         time.sleep(check_interval)
 
 
-index_button.irq(trigger=Pin.IRQ_FALLING, handler=_index_irq)
-pointer_button.irq(trigger=Pin.IRQ_FALLING, handler=_pointer_irq)
-middel_button.irq(trigger=Pin.IRQ_FALLING, handler=_middel_irq)
-ring_button.irq(trigger=Pin.IRQ_FALLING, handler=_ring_irq)
-smal_button.irq(trigger=Pin.IRQ_FALLING, handler=_smal_irq)
+attachInterrupt(digitalPinToInterrupt(INDEX_PIN), _index_irq, FALLING)
+attachInterrupt(digitalPinToInterrupt(POINTER_PIN), _pointer_irq, FALLING)
+attachInterrupt(digitalPinToInterrupt(MIDDEL_PIN), _middel_irq, FALLING)
+attachInterrupt(digitalPinToInterrupt(RING_PIN), _ring_irq, FALLING)
 
 # Save current layouts into editable temp layouts (per physical part).
 temp_mouth_left = [row[:] for row in DEFAULT_MOUTH_8x32]
