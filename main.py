@@ -30,6 +30,7 @@ HIGH = "HIGH"
 face_case = normal
 interrupt_mask = 0
 last_interrupt_name = ""
+IRQ_DEBOUNCE_MS = 150
 
 
 
@@ -68,6 +69,27 @@ _pin_by_number = {
     POINTER_PIN: pointer_button,
     MIDDEL_PIN: middel_button,
     RING_PIN: ring_button,
+}
+
+_pins_by_name = {
+    "index": index_button,
+    "pointer": pointer_button,
+    "middel": middel_button,
+    "ring": ring_button,
+}
+
+_irq_latched = {
+    "index": False,
+    "pointer": False,
+    "middel": False,
+    "ring": False,
+}
+
+_irq_last_ms = {
+    "index": 0,
+    "pointer": 0,
+    "middel": 0,
+    "ring": 0,
 }
 
 _irq_handlers = {}
@@ -150,28 +172,43 @@ def clear_all():
         part.show()
 
 
-def _index_irq(pin=None):
+def _trigger_once(name, irq_bit, pin=None):
     global interrupt_mask
-    print("index")
-    interrupt_mask |= IRQ_INDEX
+
+    now = time.ticks_ms()
+    if time.ticks_diff(now, _irq_last_ms[name]) < IRQ_DEBOUNCE_MS:
+        return
+
+    if _irq_latched[name]:
+        return
+
+    _irq_last_ms[name] = now
+    _irq_latched[name] = True
+    print(name)
+    interrupt_mask |= irq_bit
+
+
+def _index_irq(pin=None):
+    _trigger_once("index", IRQ_INDEX, pin)
 
 
 def _pointer_irq(pin=None):
-    global interrupt_mask
-    print("pointer")
-    interrupt_mask |= IRQ_POINTER
+    _trigger_once("pointer", IRQ_POINTER, pin)
 
 
 def _middel_irq(pin=None):
-    global interrupt_mask
-    print("middel")
-    interrupt_mask |= IRQ_MIDDEL
+    _trigger_once("middel", IRQ_MIDDEL, pin)
 
 
 def _ring_irq(pin=None):
-    global interrupt_mask
-    print("ring")
-    interrupt_mask |= IRQ_RING
+    _trigger_once("ring", IRQ_RING, pin)
+
+
+def _rearm_interrupts_on_release():
+    # With PULL_UP, released state is high (1). Rearm only after release.
+    for name, pin_obj in _pins_by_name.items():
+        if pin_obj.value() == 1:
+            _irq_latched[name] = False
 
 
 def _consume_interrupts():
@@ -265,6 +302,7 @@ def blink():
 def loop():
     global face_case, last_interrupt_name
     while True:
+        _rearm_interrupts_on_release()
         irq_mask = _consume_interrupts()
         if _mask_has_interrupt(irq_mask):
             last_interrupt_name = _mask_to_name(irq_mask)
