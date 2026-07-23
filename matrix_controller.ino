@@ -78,7 +78,7 @@ void drawBitMatrix(uint8_t startDevice, const uint8_t *matrix, uint8_t width)
   if (width == 0 || (width % 8) != 0)
     return;
 
-  clearMatrixRange(startDevice, matrixCount);
+  (void)matrixCount;
 
   for (uint8_t row = 0; row < 8; row++)
   {
