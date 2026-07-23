@@ -12,6 +12,8 @@
 #define CLK_PIN 23
 #define CS_PIN 22
 
+int frame = 0;
+
 MD_MAX72XX mx = MD_MAX72XX(HARDWARE_TYPE, CS_PIN, MAX_DEVICES);
 
 void initMatrixController(uint8_t intensity)
@@ -169,6 +171,16 @@ void drawConvertedBitMatrix(uint8_t startDevice, const uint8_t *layout, uint8_t 
   drawBitMatrix(startDevice, converted, width);
 }
 
+void drawDefaultFace()
+{
+  drawConvertedBitMatrix(0, &DEFAULT_MOUTH_8x32[0][0], 32);
+  drawConvertedBitMatrix(4, &DEFAULT_EYE_8x16[0][0], 16);
+  drawConvertedBitMatrix(6, &DEFAULT_NOSE_8x8[0][0], 8);
+  drawConvertedBitMatrix(7, &DEFAULT_NOSE_8x8[0][0], 8);
+  drawConvertedBitMatrix(8, &DEFAULT_EYE_8x16[0][0], 16);
+  drawConvertedBitMatrix(10, &DEFAULT_MOUTH_8x32[0][0], 32);
+}
+
 void drawNormalFace()
 {
   drawConvertedBitMatrix(0, &normal_mouth_8x32[0][0], 32);
@@ -179,11 +191,13 @@ void drawNormalFace()
   drawConvertedBitMatrix(10, &normal_mouth_8x32[0][0], 32);
 }
 
-void drawBlinkFrame(uint8_t frame)
+void drawBlinkFrame()
 {
-  if (frame > 4)
-    return;
-
-  drawConvertedBitMatrix(4, &blink_steps_normal[frame][0][0], 16);
-  drawConvertedBitMatrix(8, &blink_steps_normal[frame][0][0], 16);
+  frame = 0;
+  while (frame <= 4) {
+      drawConvertedBitMatrix(4, &blink_steps_normal[frame][0][0], 16);
+      drawConvertedBitMatrix(8, &blink_steps_normal[frame][0][0], 16);
+      frame++;
+      delay(250);
+    }
 }
