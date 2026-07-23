@@ -6,11 +6,11 @@
 #define MAX_DEVICES 14
 
 // Hardware ESP32
-// CLK Pin -> 23 (SCK)
+// CLK Pin -> 18 (SCK)
 // Data Pin -> 21 (MOSI)
 #define DATA_PIN 21
-#define CLK_PIN 23
-#define CS_PIN 22
+#define CLK_PIN 18
+#define CS_PIN 5
 
 int frame = 0;
 

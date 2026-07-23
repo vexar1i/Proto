@@ -18,7 +18,10 @@ void drawDefaultFace();
 void setup() {
   Serial.begin(115200);
   initMatrixController(TEST_BRIGHTNESS);
+  intteruptSetup();
   drawDefaultFace();
+
+  Serial.println("Setup complete.");
 }
 
 void loop(){
