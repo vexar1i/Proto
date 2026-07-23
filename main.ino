@@ -87,11 +87,15 @@ void drawBitMatrix(uint8_t startDevice, const uint8_t *matrix, uint8_t width)
 
 uint8_t remapMatrixIndex(uint8_t startDevice, uint8_t matrixIndex, uint8_t matrixCount)
 {
-  if ((startDevice == 4 || startDevice == 8) && matrixCount == 2)
-    return matrixCount - 1 - matrixIndex;
-
   if (startDevice == 10 && matrixCount == 4)
     return matrixCount - 1 - matrixIndex;
+
+  if (startDevice == 9 && matrixCount == 8)
+    return matrixCount - 1 - matrixIndex;
+
+  if (startDevice == 4 && matrixCount == 2)
+    return matrixCount - 1 - matrixIndex;
+
 
   return matrixIndex;
 }
@@ -105,19 +109,19 @@ bool remapPixelForDevice(uint8_t startDevice, uint8_t matrixIndex, uint8_t &loca
     return true;
   }
 
-  if (startDevice == 7)
+  if (startDevice >= 10)
+  {
+    localRow = 7 - localRow;
+    return true;
+  }
+
+  if (startDevice <= 9 && startDevice >= 8)
   {
     localCol = 7 - localCol;
     return true;
   }
 
-  if (startDevice == 8)
-  {
-    (void)matrixIndex;
-    return true;
-  }
-
-  if (startDevice == 10)
+  if (startDevice == 7)
   {
     localCol = 7 - localCol;
     return true;
