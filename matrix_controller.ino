@@ -12,8 +12,6 @@
 #define CLK_PIN 18
 #define CS_PIN 5
 
-int frame = 0;
-
 MD_MAX72XX mx = MD_MAX72XX(HARDWARE_TYPE, CS_PIN, MAX_DEVICES);
 
 void initMatrixController(uint8_t intensity)
@@ -73,22 +71,33 @@ void clearMatrixRange(uint8_t startDevice, uint8_t matrixCount)
 
 void drawBitMatrix(uint8_t startDevice, const uint8_t *matrix, uint8_t width)
 {
-  uint8_t matrixCount = width / 8;
-
   if (width == 0 || (width % 8) != 0)
     return;
 
-  (void)matrixCount;
+  uint8_t matrixCount = width / 8;
+  uint8_t packedRows[MAX_DEVICES][8] = {0};
 
   for (uint8_t row = 0; row < 8; row++)
   {
     for (uint8_t col = 0; col < width; col++)
     {
-      uint8_t device = startDevice + (col / 8);
+      if (matrix[(row * width) + col] == 0)
+        continue;
+
+      uint8_t matrixIndex = col / 8;
       uint8_t localCol = col % 8;
-      bool state = matrix[(row * width) + col] != 0;
-      setMatrixPixel(device, row, localCol, state);
+      packedRows[matrixIndex][row] |= (1U << localCol);
     }
+  }
+
+  for (uint8_t matrixIndex = 0; matrixIndex < matrixCount; matrixIndex++)
+  {
+    uint8_t device = startDevice + matrixIndex;
+    if (device >= MAX_DEVICES)
+      continue;
+
+    for (uint8_t row = 0; row < 8; row++)
+      mx.setRow(device, row, packedRows[matrixIndex][row]);
   }
 }
 
@@ -166,9 +175,38 @@ void convertLayoutToBitmap(const uint8_t *layout, uint8_t *bitmap, uint8_t width
 
 void drawConvertedBitMatrix(uint8_t startDevice, const uint8_t *layout, uint8_t width)
 {
-  uint8_t converted[8 * 32];
-  convertLayoutToBitmap(layout, converted, width, startDevice);
-  drawBitMatrix(startDevice, converted, width);
+  if (width == 0 || (width % 8) != 0)
+    return;
+
+  uint8_t matrixCount = width / 8;
+  if ((startDevice + matrixCount) > MAX_DEVICES)
+    return;
+
+  uint8_t packedRows[MAX_DEVICES][8] = {0};
+
+  for (uint8_t row = 0; row < 8; row++)
+  {
+    for (uint8_t col = 0; col < width; col++)
+    {
+      if (layout[(row * width) + col] == 0)
+        continue;
+
+      uint8_t matrixIndex = col / 8;
+      uint8_t localCol = col % 8;
+      uint8_t localRow = row;
+      uint8_t targetMatrix = remapMatrixIndex(startDevice, matrixIndex, matrixCount);
+
+      remapPixelForDevice(startDevice, matrixIndex, localRow, localCol);
+      packedRows[targetMatrix][localRow] |= (1U << localCol);
+    }
+  }
+
+  for (uint8_t matrixIndex = 0; matrixIndex < matrixCount; matrixIndex++)
+  {
+    uint8_t device = startDevice + matrixIndex;
+    for (uint8_t row = 0; row < 8; row++)
+      mx.setRow(device, row, packedRows[matrixIndex][row]);
+  }
 }
 
 void drawDefaultFace()
@@ -193,11 +231,10 @@ void drawNormalFace()
 
 void drawBlinkFrame()
 {
-  frame = 0;
-  while (frame <= 4) {
-      drawConvertedBitMatrix(4, &blink_steps_normal[frame][0][0], 16);
-      drawConvertedBitMatrix(8, &blink_steps_normal[frame][0][0], 16);
-      frame++;
-      delay(250);
-    }
+  for (uint8_t blinkFrame = 0; blinkFrame < 5; blinkFrame++)
+  {
+    drawConvertedBitMatrix(4, &blink_steps_normal[blinkFrame][0][0], 16);
+    drawConvertedBitMatrix(8, &blink_steps_normal[blinkFrame][0][0], 16);
+    delay(50);
+  }
 }

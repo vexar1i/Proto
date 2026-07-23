@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "author": "Anonymous maker",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 124.8, "left": -139.16, "attrs": {} },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "matrix1",
+      "top": 19.4,
+      "left": 26.96,
+      "rotate": 180,
+      "attrs": { "chain": "4", "color": "blue" }
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "matrix3",
+      "top": -66.6,
+      "left": 177.82,
+      "attrs": { "chain": "2", "color": "blue" }
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "matrix2",
+      "top": -66.6,
+      "left": 23.01,
+      "attrs": { "chain": "1", "color": "blue" }
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "matrix4",
+      "top": -66.6,
+      "left": -216.99,
+      "attrs": { "chain": "1", "color": "blue" }
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "matrix5",
+      "top": 19.4,
+      "left": -443.44,
+      "rotate": 180,
+      "attrs": { "chain": "4", "color": "blue" }
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "matrix6",
+      "top": -66.6,
+      "left": -446.18,
+      "attrs": { "chain": "2", "color": "blue" }
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir2",
+      "top": 432,
+      "left": -74.02,
+      "rotate": 180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir1",
+      "top": 432,
+      "left": 21.98,
+      "rotate": 180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir3",
+      "top": 432,
+      "left": -266.02,
+      "rotate": 180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir4",
+      "top": 432,
+      "left": -170.02,
+      "rotate": 180,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "matrix4:GND", "matrix2:GND.2", "black", [ "h0" ] ],
+    [ "matrix2:GND", "matrix3:GND.2", "black", [ "h0" ] ],
+    [ "matrix6:GND", "matrix4:GND.2", "black", [ "h0" ] ],
+    [ "matrix6:CLK", "matrix4:CLK.2", "violet", [ "h0" ] ],
+    [ "matrix4:DOUT", "matrix6:DIN", "blue", [ "h0" ] ],
+    [ "matrix6:CS", "matrix4:CS.2", "gold", [ "h0" ] ],
+    [ "matrix4:V+.2", "matrix6:V+", "red", [ "v0" ] ],
+    [ "matrix4:V+", "matrix2:V+.2", "red", [ "h0" ] ],
+    [ "matrix2:V+", "matrix3:V+.2", "red", [ "h0" ] ],
+    [ "matrix3:DOUT", "matrix2:DIN", "blue", [ "h0" ] ],
+    [ "matrix2:CS", "matrix3:CS.2", "gold", [ "h0" ] ],
+    [ "matrix3:CLK.2", "matrix2:CLK", "violet", [ "h0" ] ],
+    [ "matrix2:CLK.2", "matrix4:CLK", "violet", [ "h0" ] ],
+    [ "matrix4:CS", "matrix2:CS.2", "gold", [ "h0" ] ],
+    [ "matrix2:DOUT", "matrix4:DIN", "blue", [ "h0" ] ],
+    [ "matrix1:GND.2", "matrix3:GND", "black", [ "h38.24", "v-105.6" ] ],
+    [ "matrix1:CLK.2", "matrix3:CLK", "violet", [ "h9.44", "v-48" ] ],
+    [ "matrix3:CS", "matrix1:CS.2", "gold", [ "h19.2", "v67.2" ] ],
+    [ "matrix3:DIN", "matrix1:DOUT", "blue", [ "h28.8", "v86.4" ] ],
+    [ "matrix3:V+", "matrix1:V+.2", "red", [ "h48", "v124.8" ] ],
+    [ "matrix6:CLK.2", "matrix5:CLK", "violet", [ "h-7.02", "v48" ] ],
+    [ "matrix6:CS.2", "matrix5:CS", "gold", [ "h-16.62", "v67.2" ] ],
+    [ "matrix6:DOUT", "matrix5:DIN", "blue", [ "h-26.22", "v86.4" ] ],
+    [ "matrix6:GND.2", "matrix5:GND", "black", [ "h-35.82", "v105.6" ] ],
+    [ "matrix5:V+", "matrix6:V+.2", "red", [ "h-48", "v-124.8" ] ],
+    [ "matrix1:V+", "esp:5V", "red", [ "h-9.6", "v268.8", "h-105.6" ] ],
+    [ "matrix1:GND", "esp:GND.3", "black", [ "h-19.2", "v153.6" ] ],
+    [ "matrix1:DIN", "esp:21", "blue", [ "h-28.8", "v144" ] ],
+    [ "pir3:GND", "pir4:GND", "black", [ "v-38.4", "h96.26" ] ],
+    [ "pir4:GND", "pir2:GND", "black", [ "v-38.4", "h96.26" ] ],
+    [ "pir2:GND", "pir1:GND", "black", [ "v-38.4", "h96.26" ] ],
+    [ "esp:GND.1", "pir3:GND", "black", [ "h0" ] ],
+    [ "pir3:VCC", "pir4:VCC", "red", [ "v-48", "h96" ] ],
+    [ "pir2:VCC", "pir4:VCC", "red", [ "v-48", "h-96" ] ],
+    [ "pir2:VCC", "pir1:VCC", "red", [ "v-48", "h96" ] ],
+    [ "pir3:OUT", "esp:34", "green", [ "v0" ] ],
+    [ "esp:35", "pir4:OUT", "green", [ "h-67.05", "v172.8", "h76.66" ] ],
+    [ "esp:32", "pir2:OUT", "green", [ "h-57.45", "v153.6", "h163.2" ] ],
+    [ "esp:33", "pir1:OUT", "green", [ "h-47.85", "v134.4", "h240" ] ],
+    [ "pir3:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "matrix1:CLK", "esp:18", "violet", [ "h-48", "v192" ] ],
+    [ "matrix1:CS", "esp:5", "gold", [ "h-38.4", "v192" ] ]
+  ],
+  "dependencies": {}
+}
