@@ -229,12 +229,88 @@ void drawNormalFace()
   drawConvertedBitMatrix(10, &normal_mouth_8x32[0][0], 32);
 }
 
-void drawBlinkFrame()
+void drawOwOFace()
 {
-  for (uint8_t blinkFrame = 0; blinkFrame < 5; blinkFrame++)
+  drawConvertedBitMatrix(0, &OwO_mouth_8x32[0][0], 32);
+  drawConvertedBitMatrix(4, &OwO_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(6, &OwO_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(7, &OwO_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(8, &OwO_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(10, &OwO_mouth_8x32[0][0], 32);
+}
+
+void drawUwUFace()
+{
+  drawConvertedBitMatrix(0, &UwU_mouth_8x32[0][0], 32);
+  drawConvertedBitMatrix(4, &UwU_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(6, &UwU_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(7, &UwU_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(8, &UwU_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(10, &UwU_mouth_8x32[0][0], 32);
+}
+
+void drawHappyFace()
+{
+  drawConvertedBitMatrix(0, &Happy_mouth_8x32[0][0], 32);
+  drawConvertedBitMatrix(4, &Happy_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(6, &Happy_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(7, &Happy_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(8, &Happy_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(10, &Happy_mouth_8x32[0][0], 32);
+}
+
+void drawAngyFace()
+{
+  drawConvertedBitMatrix(0, &Angy_mouth_8x32[0][0], 32);
+  drawConvertedBitMatrix(4, &Angy_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(6, &Angy_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(7, &Angy_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(8, &Angy_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(10, &Angy_mouth_8x32[0][0], 32);
+}
+
+
+void drawBlinkFrame(unsigned char currentFace)
+{
+  switch (currentFace)
   {
-    drawConvertedBitMatrix(4, &blink_steps_normal[blinkFrame][0][0], 16);
-    drawConvertedBitMatrix(8, &blink_steps_normal[blinkFrame][0][0], 16);
-    delay(50);
+    case NormalFace:
+      for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
+      {
+        drawConvertedBitMatrix(4, &blink_steps_normal[blinkFrame][0][0], 16);
+        drawConvertedBitMatrix(8, &blink_steps_normal[blinkFrame][0][0], 16);
+        delay(50);
+      }
+      break;
+
+    case OwOFace:
+      for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
+      {
+        drawConvertedBitMatrix(4, &blink_steps_OwO[blinkFrame][0][0], 16);
+        drawConvertedBitMatrix(8, &blink_steps_OwO[blinkFrame][0][0], 16);
+        delay(50);
+      }
+      break;
+
+    case UwUFace:
+      for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
+      {
+        drawConvertedBitMatrix(4, &blink_steps_UwU[blinkFrame][0][0], 16);
+        drawConvertedBitMatrix(8, &blink_steps_UwU[blinkFrame][0][0], 16);
+        delay(50);
+      }
+      break;
+
+    case AngyFace:
+      for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
+      {
+        drawConvertedBitMatrix(4, &blink_steps_angy[blinkFrame][0][0], 16);
+        drawConvertedBitMatrix(8, &blink_steps_angy[blinkFrame][0][0], 16);
+        delay(50);
+      }
+      break;
+
+    default:
+      break;
   }
 }
