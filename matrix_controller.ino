@@ -269,6 +269,25 @@ void drawAngyFace()
   drawConvertedBitMatrix(10, &Angy_mouth_8x32[0][0], 32);
 }
 
+void startup_sequence()
+{
+  // Displays a startup message
+  // Eyes and Mouth show an X while the mouth shows this:
+  // 1. Powerd by
+  // 2. Cutie Ashien
+
+  // first drwaing the eys and nose (X) and then the mouth (Powered by)
+  drawConvertedBitMatrix(4, &startup_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(6, &startup_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(7, &startup_nose_8x8[0][0], 8);
+  drawConvertedBitMatrix(8, &startup_eye_8x16[0][0], 16);
+  drawConvertedBitMatrix(10, &POWERED_8x32[0][0], 32);
+  drawConvertedBitMatrix(0, &BY_8x32[0][0], 32);
+  delay(10000);
+  // then drawing the mouth (Cutie Ashien)
+  drawConvertedBitMatrix(10, &CUTIE_8x32[0][0], 32);
+  drawConvertedBitMatrix(0, &ASHIEN_8x32[0][0], 32);
+}
 
 void drawBlinkFrame(unsigned char currentFace)
 {
@@ -279,7 +298,7 @@ void drawBlinkFrame(unsigned char currentFace)
       {
         drawConvertedBitMatrix(4, &blink_steps_normal[blinkFrame][0][0], 16);
         drawConvertedBitMatrix(8, &blink_steps_normal[blinkFrame][0][0], 16);
-        delay(50);
+        delay(25);
       }
       break;
 
@@ -288,7 +307,7 @@ void drawBlinkFrame(unsigned char currentFace)
       {
         drawConvertedBitMatrix(4, &blink_steps_OwO[blinkFrame][0][0], 16);
         drawConvertedBitMatrix(8, &blink_steps_OwO[blinkFrame][0][0], 16);
-        delay(50);
+        delay(25);
       }
       break;
 
@@ -297,7 +316,7 @@ void drawBlinkFrame(unsigned char currentFace)
       {
         drawConvertedBitMatrix(4, &blink_steps_UwU[blinkFrame][0][0], 16);
         drawConvertedBitMatrix(8, &blink_steps_UwU[blinkFrame][0][0], 16);
-        delay(50);
+        delay(25);
       }
       break;
 
@@ -306,7 +325,7 @@ void drawBlinkFrame(unsigned char currentFace)
       {
         drawConvertedBitMatrix(4, &blink_steps_angy[blinkFrame][0][0], 16);
         drawConvertedBitMatrix(8, &blink_steps_angy[blinkFrame][0][0], 16);
-        delay(50);
+        delay(25);
       }
       break;
 
