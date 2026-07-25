@@ -283,7 +283,7 @@ void startup_sequence()
   drawConvertedBitMatrix(8, &startup_eye_8x16[0][0], 16);
   drawConvertedBitMatrix(10, &POWERED_8x32[0][0], 32);
   drawConvertedBitMatrix(0, &BY_8x32[0][0], 32);
-  delay(10000);
+  delay(4000);
   // then drawing the mouth (Cutie Ashien)
   drawConvertedBitMatrix(10, &CUTIE_8x32[0][0], 32);
   drawConvertedBitMatrix(0, &ASHIEN_8x32[0][0], 32);
