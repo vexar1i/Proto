@@ -289,11 +289,11 @@ void startup_sequence()
   drawConvertedBitMatrix(0, &ASHIEN_8x32[0][0], 32);
 }
 
-void drawBlinkFrame(unsigned char currentFace)
+void drawBlinkFrame(faceState f)
 {
-  switch (currentFace)
+  switch (f)
   {
-    case NormalFace:
+    case faceState::NormalFace:
       for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
       {
         drawConvertedBitMatrix(4, &blink_steps_normal[blinkFrame][0][0], 16);
@@ -302,7 +302,7 @@ void drawBlinkFrame(unsigned char currentFace)
       }
       break;
 
-    case OwOFace:
+    case faceState::OwOFace:
       for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
       {
         drawConvertedBitMatrix(4, &blink_steps_OwO[blinkFrame][0][0], 16);
@@ -311,7 +311,7 @@ void drawBlinkFrame(unsigned char currentFace)
       }
       break;
 
-    case UwUFace:
+    case faceState::UwUFace:
       for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
       {
         drawConvertedBitMatrix(4, &blink_steps_UwU[blinkFrame][0][0], 16);
@@ -320,7 +320,7 @@ void drawBlinkFrame(unsigned char currentFace)
       }
       break;
 
-    case AngyFace:
+    case faceState::AngyFace:
       for (uint8_t blinkFrame = 0; blinkFrame < 15; blinkFrame++)
       {
         drawConvertedBitMatrix(4, &blink_steps_angy[blinkFrame][0][0], 16);

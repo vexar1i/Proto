@@ -6,7 +6,7 @@ const int HallEffectSensorIndex = 33; // Pin for the hall effect sensor for the 
 hw_timer_t *timer = NULL; // Timer for handling interrupts (Null means no timer is currently assigned)
 
 volatile uint8_t fingerMask = 0;
-volatile bool waitingForRelease = false;
+volatile bool changed = false;
 
 #define PINKY  0x01
 #define RING   0x02
@@ -15,7 +15,7 @@ volatile bool waitingForRelease = false;
 
 void IRAM_ATTR timerISR()
 {
-    if (!waitingForRelease)
+    if (!changed)
         return;
 
     bool pinky  = digitalRead(HallEffectSensorPinky);
@@ -44,31 +44,31 @@ void IRAM_ATTR timerISR()
         case RING:
             Serial.println("Ring finger detected!");
             drawAngyFace();
-            currentFace = AngyFace; // Change to AngyFace when ring finger is detected
+            currentFace = faceState::AngyFace; // Change to AngyFace when ring finger is detected
             break;
 
         case MIDDLE:
             Serial.println("Middle finger detected!");
             drawHappyFace();
-            currentFace = HappyFace; // Change to HappyFace when middle finger is detected
+            currentFace = faceState::HappyFace; // Change to HappyFace when middle finger is detected
             break;
 
         case INDEX:
             Serial.println("Index finger detected!");
             drawNormalFace();
-            currentFace = NormalFace; // Change to UwUFace when index finger is detected
+            currentFace = faceState::NormalFace; // Change to UwUFace when index finger is detected
             break;
 
         case PINKY | RING:
             Serial.println("Pinky + Ring fingers detected!");
             drawUwUFace();
-            currentFace = UwUFace; // Change to UwUFace when pinky and ring fingers are detected
+            currentFace = faceState::UwUFace; // Change to UwUFace when pinky and ring fingers are detected
             break;
 
         case PINKY | MIDDLE:
             Serial.println("Pinky + Middle fingers detected!");
             drawOwOFace();
-            currentFace = OwOFace; // Change to OwOFace when pinky and middle fingers are detected
+            currentFace = faceState::OwOFace; // Change to OwOFace when pinky and middle fingers are detected
             break;
 
         case PINKY | INDEX:
@@ -109,40 +109,40 @@ void IRAM_ATTR timerISR()
 
         default:
             Serial.println("No valid finger combination detected.");
-            currentFace = DefaultFace; // Reset to DefaultFace if no valid combination is detected
+            currentFace = faceState::DefaultFace; // Reset to DefaultFace if no valid combination is detected
             drawDefaultFace();
             break;
     }
 
     fingerMask = 0;
-    waitingForRelease = false;
+    changed = false;
 }
 
 void IRAM_ATTR isr_pinky() {
   // Handle the interrupt for the pinky finger
   fingerMask |= PINKY;
-  waitingForRelease = true;
+  changed = true;
   Serial.println("Pinky finger detected!");
 }
 
 void IRAM_ATTR isr_ring() {
   // Handle the interrupt for the ring finger
   fingerMask |= RING;
-  waitingForRelease = true;
+  changed = true;
   Serial.println("Ring finger detected!");
 }
 
 void IRAM_ATTR isr_middle() {
   // Handle the interrupt for the middle finger
   fingerMask |= MIDDLE;
-  waitingForRelease = true;
+  changed = true;
   Serial.println("Middle finger detected!");
 }
 
 void IRAM_ATTR isr_index() {
   // Handle the interrupt for the index finger
   fingerMask |= INDEX;
-  waitingForRelease = true;
+  changed = true;
   Serial.println("Index finger detected!");
 }
 
