@@ -3,21 +3,15 @@ const int HallEffectSensorRing = 35; // Pin for the hall effect sensor for the r
 const int HallEffectSensorMiddle = 32; // Pin for the hall effect sensor for the middle finger
 const int HallEffectSensorIndex = 33; // Pin for the hall effect sensor for the index finger
 
-hw_timer_t *timer = NULL; // Timer for handling interrupts (Null means no timer is currently assigned)
-
-volatile uint8_t fingerMask = 0;
-volatile bool changed = false;
+volatile uint8_t fingerMask = 0; // Bitmask to track which fingers are pressed
 
 #define PINKY  0x01
 #define RING   0x02
 #define MIDDLE 0x04
 #define INDEX  0x08
 
-void IRAM_ATTR timerISR()
+void CheckFingerCombination()
 {
-    if (!changed)
-        return;
-
     bool pinky  = digitalRead(HallEffectSensorPinky);
     bool ring   = digitalRead(HallEffectSensorRing);
     bool middle = digitalRead(HallEffectSensorMiddle);
@@ -114,51 +108,77 @@ void IRAM_ATTR timerISR()
             break;
     }
 
-    fingerMask = 0;
-    changed = false;
+    fingerMask = 0; // Reset the finger mask after processingq
 }
 
-void IRAM_ATTR isr_pinky() {
-  // Handle the interrupt for the pinky finger
-  fingerMask |= PINKY;
-  changed = true;
-  Serial.println("Pinky finger detected!");
-}
+void checkHallEffectSensors()
+{
+    float pinky  = digitalRead(HallEffectSensorPinky);
+    float ring   = digitalRead(HallEffectSensorRing);
+    float middle = digitalRead(HallEffectSensorMiddle);
+    float index  = digitalRead(HallEffectSensorIndex);
 
-void IRAM_ATTR isr_ring() {
-  // Handle the interrupt for the ring finger
-  fingerMask |= RING;
-  changed = true;
-  Serial.println("Ring finger detected!");
-}
+    if (pinky > 0.5) {
+        if ((fingerMask & PINKY) == 0) {
+            fingerMask |= PINKY;
+            Serial.println("Pinky finger detected!");
+        }
+        else {
+            Serial.println("Pinky finger already detected, ignoring duplicate.");
+        }
+    }
+    if (ring > 0.5){
+        if ((fingerMask & RING) == 0) {
+            fingerMask |= RING;
+            Serial.println("Ring finger detected!");
+        }
+        else {
+            Serial.println("Ring finger already detected, ignoring duplicate.");
+        }
+    }
+    if (middle > 0.5) {
+        if ((fingerMask & MIDDLE) == 0) {
+            fingerMask |= MIDDLE;
+            Serial.println("Middle finger detected!");
+        }
+        else {
+            Serial.println("Middle finger already detected, ignoring duplicate.");
+        }
+    }
+    if (index > 0.5)  {
+        if ((fingerMask & INDEX) == 0) {
+            fingerMask |= INDEX;
+            Serial.println("Index finger detected!");
+        }
+        else {
+            Serial.println("Index finger already detected, ignoring duplicate.");
+        }
+    }
 
-void IRAM_ATTR isr_middle() {
-  // Handle the interrupt for the middle finger
-  fingerMask |= MIDDLE;
-  changed = true;
-  Serial.println("Middle finger detected!");
-}
+    if (fingerMask != 0) {
+        CheckFingerCombination(); // Call the function to check the finger combination
+    }
 
-void IRAM_ATTR isr_index() {
-  // Handle the interrupt for the index finger
-  fingerMask |= INDEX;
-  changed = true;
-  Serial.println("Index finger detected!");
 }
 
 void intteruptSetup() {
-  pinMode(HallEffectSensorPinky, INPUT_PULLUP);
-  pinMode(HallEffectSensorRing, INPUT_PULLUP);
-  pinMode(HallEffectSensorMiddle, INPUT_PULLUP);
-  pinMode(HallEffectSensorIndex, INPUT_PULLUP);
-
-  timer = timerBegin(1000000); // Initialize timer at 1 MHz resolution
-  timerAttachInterrupt(timer, &timerISR); // Attach the timer ISR
-  timerAlarm(timer, 3000000, true, 0); // Set alarm to trigger every 3 seconds
+    pinMode(HallEffectSensorPinky, INPUT);
+    pinMode(HallEffectSensorRing, INPUT);
+    pinMode(HallEffectSensorMiddle, INPUT);
+    pinMode(HallEffectSensorIndex, INPUT);
     
-  // isr only triggering if specific value is detected on an hall effect sensor, in this case LOW (0V)
-  attachInterrupt(digitalPinToInterrupt(HallEffectSensorPinky), isr_pinky, RISING);
-  attachInterrupt(digitalPinToInterrupt(HallEffectSensorRing), isr_ring, RISING);
-  attachInterrupt(digitalPinToInterrupt(HallEffectSensorMiddle), isr_middle, RISING);
-  attachInterrupt(digitalPinToInterrupt(HallEffectSensorIndex), isr_index, RISING);
+    xTaskCreatePinnedToCore(
+        [](void *param) { // Lambda function for the task
+            while (true) { // Infinite loop to continuously check the sensors
+                checkHallEffectSensors(); // Check the state of the hall effect sensors
+                vTaskDelay(10 / portTICK_PERIOD_MS); // Check every 10 ms
+            } 
+        },
+        "SensorCheckTask", // Task name
+        2048, // Stack size
+        NULL, // Task parameter
+        1, // Task priority
+        NULL, // Task handle
+        0 // Pin the task to core 0
+    );
 }
